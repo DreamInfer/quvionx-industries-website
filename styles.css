@@ -219,3 +219,9 @@ html{scroll-behavior:auto}
 .engineering-chassis{background:#fff}
 @media(max-width:900px){.chassis-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.chassis-grid{grid-template-columns:1fr}.chassis-image{height:240px}.chassis-card-copy{padding:22px}.chassis-showcase .section-heading{display:block}.chassis-showcase .section-heading p{margin-top:16px}}
+
+/* Product photography presentation */
+.race-media{background:linear-gradient(140deg,#fff,#fafcfa)}
+.race-media img{mix-blend-mode:multiply}
+.race-feature{background:linear-gradient(140deg,#fff,#fafcfa)}
+.race-feature img{mix-blend-mode:multiply}
