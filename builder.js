@@ -63,7 +63,7 @@ function calculatedRange(m,b,r,q){
  const p=platform(),t=tier(),quantity=Math.max(1,Number(q)||1);
  const chassis=p==="RR"?2200:3000;
  const driver=m.voltage===12?1800:3200;
- const fabrication=t==="budget"?1200:t==="balanced"?2200:3200;
+ const fabrication=t==="budget"?1200:t==="balanced"?2200:t==="premium"?6500:3200;
  const subtotal=(chassis+(m.price*4)+b.price+r.price+driver+fabrication)*quantity;
  return {low:Math.floor(subtotal*.92/500)*500,high:Math.ceil(subtotal*1.18/500)*500};
 }
@@ -72,13 +72,13 @@ function sync(){
  populateBatteries(m.voltage);
  const b=list[Number($("battery")?.value)||0]||list[0],r=radios[Number($("radio")?.value)||0]||radios[0];
  const range=calculatedRange(m,b,r,$("quantity")?.value);
- const performance=tier()==="performance";
+ const performance=tier()==="performance"||tier()==="premium";
  $("family-note").textContent=m.family.use+" · "+m.family.voltage+" V system.";
  $("motor-note").textContent=(m.rpm===(p==="RR"?1000:300)?"Recommended competition speed. ":"")+m.family.name+" · "+m.rpm+" RPM · "+m.torque+" torque · four motors required.";
  $("battery-note").textContent=b.detail+" · "+b.label+" · voltage matched.";
  $("radio-note").textContent=r.detail+" · "+r.label+".";
  $("summary-title").textContent=p==="RR"?"4WD RoboRace":"4WD RoboSumo";
- $("summary-copy").textContent=(performance?"Competition-proven performance build. ":"")+"Calculated range includes chassis, four motors, battery, radio/control, driver and fabrication allowance.";
+ $("summary-copy").textContent=(tier()==="premium"?"Premium configuration with extended hardware allowance. ":performance?"Competition-proven performance build. ":"")+"Calculated range includes chassis, four motors, battery, radio/control, driver and fabrication allowance.";
  $("summary-price").textContent=money(range.low)+"–"+money(range.high);
  $("summary-motor").textContent="4 × "+m.name;
  $("summary-battery").textContent=b.name;
