@@ -203,3 +203,19 @@ p{line-height:1.8}
 /* QuvionX static-performance mode: no motion or smooth scrolling. */
 html{scroll-behavior:auto}
 *,*::before,*::after{animation:none!important;transition:none!important}
+
+
+/* Chassis catalogue — 2026-12-25 */
+.chassis-showcase{background:linear-gradient(115deg,#fbfdfd,#fffaf4)}
+.chassis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.chassis-card{display:flex;flex-direction:column;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease}
+.chassis-card:hover{transform:translateY(-6px);box-shadow:0 26px 55px rgba(33,78,76,.14)}
+.chassis-image{height:255px;display:grid;place-items:center;background:linear-gradient(140deg,#fff,#fafcfa);overflow:hidden;padding:15px}
+.chassis-image img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .35s ease}
+.chassis-card:hover .chassis-image img{transform:scale(1.035)}
+.chassis-card-copy{padding:25px 26px 28px}
+.chassis-card-copy h3{font-size:24px;letter-spacing:-.035em;margin:10px 0 8px}
+.chassis-card-copy p{font-size:13px;color:var(--muted);line-height:1.72;margin:0 0 18px}
+.engineering-chassis{background:#fff}
+@media(max-width:900px){.chassis-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.chassis-grid{grid-template-columns:1fr}.chassis-image{height:240px}.chassis-card-copy{padding:22px}.chassis-showcase .section-heading{display:block}.chassis-showcase .section-heading p{margin-top:16px}}
