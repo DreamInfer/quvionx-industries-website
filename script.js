@@ -57,3 +57,50 @@
   form.querySelectorAll('input').forEach(input=>input.addEventListener('input',calculate));
   calculate();
 })();
+/* QXI-PanelLoad proprietary control-panel calculator */
+(function(){
+  const rows=document.getElementById('panel-load-rows');if(!rows)return;
+  const voltage=document.getElementById('panel-voltage'),margin=document.getElementById('panel-margin'),ups=document.getElementById('panel-ups');
+  const presets={
+    plc:[['PLC CPU','PLC',1,18,100],['7-inch HMI','HMI',1,12,100],['24 V sensor bank','Sensors',1,18,70],['24 VDC relay bank','Relays',1,8,60]],
+    motion:[['PLC CPU','PLC',1,18,100],['10-inch HMI','HMI',1,24,100],['Servo drive control','Drives',2,18,80],['Proximity sensors','Sensors',8,1.5,70],['Solenoid valve bank','Actuators',4,5,45],['24 VDC relay bank','Relays',1,8,60]],
+    sensors:[['PLC CPU','PLC',1,18,100],['Remote I/O node','I/O',2,8,100],['Proximity sensors','Sensors',12,1.5,70],['Photoelectric sensors','Sensors',4,3,60],['Pressure transmitters','Instrumentation',4,2,70],['24 VDC relay bank','Relays',1,8,60]]
+  };
+  const esc=v=>String(v).replace(/[&<>\"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[m]));
+  function addRow(d=['Custom device','Custom',1,10,100]){
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td><input class="pl-name" value="'+esc(d[0])+'" aria-label="Device name"></td><td><select class="pl-cat"><option>PLC</option><option>HMI</option><option>I/O</option><option>Sensors</option><option>Instrumentation</option><option>Drives</option><option>Actuators</option><option>Relays</option><option>Cooling</option><option>Custom</option></select></td><td><input class="pl-qty" type="number" min="1" step="1" value="'+d[2]+'" aria-label="Quantity"></td><td><input class="pl-watts" type="number" min="0" step="0.1" value="'+d[3]+'" aria-label="Unit watts"></td><td><input class="pl-duty" type="number" min="0" max="100" step="5" value="'+d[4]+'" aria-label="Duty percent"></td><td class="row-total">—</td><td><button class="panel-remove" type="button" aria-label="Remove device">×</button></td>';
+    tr.querySelector('.pl-cat').value=d[1];rows.appendChild(tr);
+    tr.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calculate));
+    tr.querySelector('.panel-remove').addEventListener('click',()=>{tr.remove();calculate()});calculate();
+  }
+  function fmt(v,n=1){return Number(v).toLocaleString('en-IN',{maximumFractionDigits:n,minimumFractionDigits:n})}
+  function standard(v){return [2.5,5,10,15,20,30,40,60,75,100,120,150,200,240,320,480].find(x=>x>=v)||Math.ceil(v/50)*50}
+  function calculate(){
+    let connected=0,diversified=0,count=0;
+    rows.querySelectorAll('tr').forEach(tr=>{
+      const q=Math.max(0,+tr.querySelector('.pl-qty').value||0),w=Math.max(0,+tr.querySelector('.pl-watts').value||0),d=Math.min(100,Math.max(0,+tr.querySelector('.pl-duty').value||0)),total=q*w;
+      connected+=total;diversified+=total*d/100;count++;tr.querySelector('.row-total').textContent=fmt(total,1)+' W';
+    });
+    const reserve=+margin.value||25,v=+voltage.value||24,supply=diversified*(1+reserve/100),amps=supply/v,smps=standard(supply),upsMin=+ups.value||0,energy=diversified*(upsMin/60)/0.85,branch=(diversified/v)*1.25,headroom=Math.max(0,smps-supply);
+    const set=(id,val)=>{const e=document.getElementById(id);if(e)e.textContent=val};
+    set('panel-connected',fmt(connected)+' W');set('panel-diversified',fmt(diversified)+' W');set('panel-supply',fmt(supply)+' W');set('panel-current',fmt(amps,2)+' A');set('panel-smps',smps+' W / '+fmt(smps/v,1)+' A');set('panel-ups-result',upsMin?fmt(energy,1)+' Wh':'Not included');set('panel-branch',fmt(branch,2)+' A');set('panel-headroom',fmt(headroom,1)+' W');
+    const health=document.getElementById('panel-health');
+    if(count===0)health.textContent='Add at least one device to size the supply.';
+    else if(amps>20)health.textContent='High-current panel: split the DC distribution into protected branches.';
+    else if(headroom/smps<.1)health.textContent='Tight sizing: increase the reserve or select the next SMPS size.';
+    else health.textContent='Balanced preliminary schedule with expansion capacity.';
+    const list=document.getElementById('panel-recommendations');
+    if(list)list.innerHTML='<li>'+smps+' W regulated '+v+' VDC SMPS, approximately '+fmt(smps/v,1)+' A</li><li>Protect the DC distribution at approximately '+fmt(branch,1)+' A; split sensitive loads by branch</li><li>Allow '+reserve+'% design reserve for heat, tolerance and future expansion</li><li>'+(upsMin?upsMin+' minute ride-through: plan for about '+fmt(energy,1)+' Wh usable battery energy':'No UPS battery allowance selected')+'</li><li>Confirm PLC, HMI, valve inrush and sensor peak currents from datasheets</li>';
+  }
+  function loadPreset(name){rows.innerHTML='';(presets[name]||[]).forEach(addRow);if(name==='clear')addRow();calculate()}
+  document.querySelectorAll('[data-panel-preset]').forEach(b=>b.addEventListener('click',()=>loadPreset(b.dataset.panelPreset)));
+  document.getElementById('panel-add-row').addEventListener('click',()=>addRow());
+  [voltage,margin,ups].forEach(e=>e.addEventListener('change',calculate));
+  document.getElementById('panel-print').addEventListener('click',()=>window.print());
+  document.getElementById('panel-copy-summary').addEventListener('click',async()=>{
+    const text='QuvionX QXI-PanelLoad™ control panel schedule\nConnected load: '+document.getElementById('panel-connected').textContent+'\nDiversified load: '+document.getElementById('panel-diversified').textContent+'\nRecommended supply: '+document.getElementById('panel-supply').textContent+'\nSuggested SMPS: '+document.getElementById('panel-smps').textContent+'\nUPS allowance: '+document.getElementById('panel-ups-result').textContent+'\nBranch current: '+document.getElementById('panel-branch').textContent;
+    try{await navigator.clipboard.writeText(text);document.getElementById('panel-health').textContent='Specification copied to clipboard.'}catch(e){document.getElementById('panel-health').textContent='Select and copy the displayed schedule.'}
+  });
+  loadPreset('plc');
+})();
