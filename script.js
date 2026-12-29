@@ -42,7 +42,7 @@
   const standardBores=[32,40,50,63,80,90,100,110,125,140,160,180,200,220,250,280,320];
   const num=id=>Math.max(0,Number(get(id)?.value)||0);
   const fmt=(x,d=1)=>Number(x).toFixed(d).replace(/\\.0$/,'');
-  const pipeId=(q,v)=>Math.max(6,Math.ceil(Math.sqrt(4*(q/60000)/(Math.PI*v))*100));
+  const pipeId=(q,v)=>Math.max(6,Math.ceil(Math.sqrt(4*(q/60000)/(Math.PI*v))*1000));
   function calculate(){
     const pressure=Math.max(20,num('qp-pressure')),push=num('qp-push'),pull=num('qp-pull'),stroke=Math.max(10,num('qp-stroke')),speed=Math.max(1,num('qp-speed')),eff=Math.max(.6,Math.min(1,num('qp-eff')/100));
     const pressureNmm=pressure*.1,pushArea=push*1000/(pressureNmm*eff),bore=standardBores.find(x=>Math.PI*x*x/4>=pushArea)||Math.ceil(Math.sqrt(pushArea*4/Math.PI)/10)*10;
